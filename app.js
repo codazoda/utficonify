@@ -98,24 +98,56 @@ function renderCharToCanvas(canvas, char, bgColor, fgColor){
 }
 
 // Export PNGs at sizes - returns Promise<Map<size, Blob>>
-function exportPngs(char, bgColor, fgColor){
+function exportPngs(char, bgColor, fgColor, options={pixelPerfect:false, scale:3}){
   const sizes = RenderConfig.EXPORT_SIZES;
   const promises = sizes.map(size => new Promise((resolve)=>{
-    let canvas;
-    if(typeof OffscreenCanvas !== 'undefined'){
-      canvas = new OffscreenCanvas(size,size);
-      normalizeCanvasForDPR(canvas, size);
+    const pixelPerfect = !!options.pixelPerfect;
+    const scale = Math.max(1, Math.floor(options.scale || 3));
+    if(pixelPerfect){
+      // render at a larger logical size and downscale with nearest-neighbor to preserve hard pixels
+      const srcCssSize = size * scale;
+      let srcCanvas;
+      if(typeof OffscreenCanvas !== 'undefined'){
+        srcCanvas = new OffscreenCanvas(srcCssSize, srcCssSize);
+        normalizeCanvasForDPR(srcCanvas, srcCssSize);
+      } else {
+        srcCanvas = document.createElement('canvas');
+        normalizeCanvasForDPR(srcCanvas, srcCssSize);
+      }
+      renderCharToCanvas(srcCanvas, char, bgColor, fgColor);
+      // create destination canvas at target size and draw without smoothing
+      let dstCanvas;
+      if(typeof OffscreenCanvas !== 'undefined'){
+        dstCanvas = new OffscreenCanvas(size, size);
+        normalizeCanvasForDPR(dstCanvas, size);
+      } else {
+        dstCanvas = document.createElement('canvas');
+        normalizeCanvasForDPR(dstCanvas, size);
+      }
+      const dstCtx = dstCanvas.getContext('2d');
+      // disable smoothing to keep pixelated nearest-neighbor downscale
+      if('imageSmoothingEnabled' in dstCtx){ dstCtx.imageSmoothingEnabled = false; dstCtx.imageSmoothingQuality = 'low'; }
+      // draw source onto destination (CSS pixel coords)
+      dstCtx.drawImage(srcCanvas, 0,0, size, size);
+      if(dstCanvas.convertToBlob){ dstCanvas.convertToBlob({type:'image/png'}).then(b=>resolve([size,b])); }
+      else { dstCanvas.toBlob(b=>resolve([size,b]), 'image/png'); }
     } else {
-      canvas = document.createElement('canvas');
-      normalizeCanvasForDPR(canvas, size);
-    }
-    // render scaled: use same algorithm but adapt canvas size
-    renderCharToCanvas(canvas, char, bgColor, fgColor);
-    // toBlob
-    if(canvas.convertToBlob){
-      canvas.convertToBlob({type:'image/png'}).then(b=>resolve([size,b]));
-    } else {
-      canvas.toBlob(b=>resolve([size,b]), 'image/png');
+      let canvas;
+      if(typeof OffscreenCanvas !== 'undefined'){
+        canvas = new OffscreenCanvas(size,size);
+        normalizeCanvasForDPR(canvas, size);
+      } else {
+        canvas = document.createElement('canvas');
+        normalizeCanvasForDPR(canvas, size);
+      }
+      // render scaled: use same algorithm but adapt canvas size
+      renderCharToCanvas(canvas, char, bgColor, fgColor);
+      // toBlob
+      if(canvas.convertToBlob){
+        canvas.convertToBlob({type:'image/png'}).then(b=>resolve([size,b]));
+      } else {
+        canvas.toBlob(b=>resolve([size,b]), 'image/png');
+      }
     }
   }));
   return Promise.all(promises).then(results=>new Map(results));
@@ -243,7 +275,8 @@ function updateSnippet(){
 
 async function handlePerSizeDownload(size){
   if(!AppState.char) return;
-  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor);
+  const pixelPerfect = el('pixel-perfect') ? el('pixel-perfect').checked : false;
+  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor, {pixelPerfect, scale:3});
   const blob = map.get(size);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href=url; a.download = `favicon-${size}x${size}.png`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -251,7 +284,8 @@ async function handlePerSizeDownload(size){
 
 async function handleDownloadAll(){
   if(!AppState.char) return;
-  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor);
+  const pixelPerfect = el('pixel-perfect') ? el('pixel-perfect').checked : false;
+  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor, {pixelPerfect, scale:3});
   const fileMap = new Map();
   for(const [size, blob] of map.entries()){
     const arr = new Uint8Array(await blob.arrayBuffer());
