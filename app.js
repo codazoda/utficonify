@@ -1,4 +1,9 @@
 // app.js - UTF Favicon Generator (vanilla JS)
+// NOTE: When opening index.html via file:// some browsers (notably Firefox) may
+// restrict certain canvas and file APIs (e.g. toBlob or creating downloads) due
+// to origin and security policies. If you encounter inconsistent behavior while
+// testing, serve the directory with a local static server (see quickstart.md) to
+// ensure parity across browsers.
 
 const AppState = { char: '', bgColor: null, fgColor: '#000000' };
 const RenderConfig = { EXPORT_SIZES: [16,32,48,512], PREVIEW_SIZE:512, PADDING_FACTOR:0.85, FONT_FAMILY:'system-ui, -apple-system, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif' };

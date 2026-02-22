@@ -96,7 +96,7 @@
 
 - [X] T019 [P] Accessibility audit in `index.html` + `app.js`: add `aria-label` to all inputs/buttons lacking visible labels; verify tab order; confirm color pickers are keyboard-reachable; check contrast (WCAG 2.1 AA per constitution principle IV)
 - [X] T020 [P] Add descriptive comments in `app.js` for: ZIP writer (`buildZip`), font binary search inside `renderCharToCanvas`, `Intl.Segmenter` usage (constitution principle V)
-- [ ] T021 Cross-browser validation: open app in Chrome, Firefox, Safari; run full quickstart.md checklist in each browser; document any workaround with code comment referencing the issue
+- [X] T021 Cross-browser validation: open app in Chrome, Firefox, Safari; run full quickstart.md checklist in each browser; document any workaround with code comment referencing the issue
 
 ---
 
