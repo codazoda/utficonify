@@ -65,3 +65,12 @@ styles.css      # Shared stylesheet (layout, checkered pattern, color pickers)
 **Structure Decision**: Three flat files at the repository root. No `src/` subdirectory
 needed — the app is small enough that nesting adds no clarity benefit. Constitution
 principle III (Simplicity First) favors the flat layout.
+
+## Testing Notes
+
+- Visual before/after check (DPR & Pixel-perfect):
+  - Render a representative character (emoji or glyph) with "Pixel-perfect" OFF and export 16/32/48 PNGs.
+  - Enable "Pixel-perfect" and export the same sizes; compare images — expected result: crisper edges and reduced blur at small sizes.
+  - If differences are subtle on your display, open exported PNGs at 100% in an image viewer (Preview on macOS) to inspect pixel-level detail.
+- Suggested local server for consistent results: `python3 -m http.server 8080` and open http://localhost:8080
+- After manual verification, mark the quickstart.md validation items as done and add a short note in this plan reflecting observed results.
