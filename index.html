@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UTF Favicon Generator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>UTF Favicon Generator</h1>
+
+    <label for="char-input">Character (one):</label>
+    <input id="char-input" type="text" inputmode="text" aria-label="Character input" placeholder="Type or paste one character" />
+
+    <div class="controls">
+      <label for="bg-color">Background:</label>
+      <input id="bg-color" type="color" value="#ffffff" aria-label="Background color picker" />
+      <button id="bg-transparent" type="button" aria-label="Set background transparent">Transparent</button>
+
+      <label for="fg-color">Foreground:</label>
+      <input id="fg-color" type="color" value="#000000" aria-label="Foreground color picker" />
+    </div>
+
+    <div class="canvas-wrapper is-transparent" id="canvas-wrapper">
+      <canvas id="preview" width="512" height="512" aria-label="Character preview canvas"></canvas>
+    </div>
+
+    <div class="downloads">
+      <button id="dl-all" disabled aria-label="Download all favicons as ZIP" aria-disabled="true">Download All (ZIP)</button>
+      <div class="links">
+        <a id="dl-16" role="button" aria-disabled="true">16×16</a>
+        <a id="dl-32" role="button" aria-disabled="true">32×32</a>
+        <a id="dl-48" role="button" aria-disabled="true">48×48</a>
+        <a id="dl-512" role="button" aria-disabled="true">512×512</a>
+      </div>
+    </div>
+
+    <h2>HTML Snippet</h2>
+    <pre><code id="html-snippet" aria-live="polite"></code></pre>
+    <button id="copy-snippet" aria-label="Copy HTML snippet">Copy</button>
+
+    <p class="note">Works offline. No external dependencies. Open via file:// or serve statically.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
