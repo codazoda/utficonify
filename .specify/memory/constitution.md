@@ -1,50 +1,99 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: (none) → 1.0.0  (initial ratification)
+Modified principles: N/A — first version
+Added sections: Core Principles (I–V), Technology Stack Constraints, Development Workflow, Governance
+Removed sections: N/A
+Templates: ✅ plan-template.md — Constitution Check section references principle gates (no edits needed; gates are derived at plan time)
+           ✅ spec-template.md — no constitution-specific mandatory sections added
+           ✅ tasks-template.md — no new principle-driven task types required beyond existing structure
+Deferred TODOs: none
+-->
+
+# utficonify Constitution
+
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Zero External Dependencies (NON-NEGOTIABLE)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The application MUST be built using only native browser technologies: HTML, CSS, and JavaScript.
+No npm packages, CDN-hosted libraries, frameworks (React, Vue, etc.), or external fonts/icons
+are permitted. Every capability MUST be achievable with what the browser provides natively.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: Eliminates supply-chain risk, guarantees offline capability, removes build
+tooling complexity, and ensures the app remains functional indefinitely without dependency rot.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Vanilla Static Delivery
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+The app MUST be deliverable as one or more static files (HTML, CSS, JS) with no server-side
+runtime required. It MUST open correctly by double-clicking the HTML file locally (file://
+protocol) or serving from any static host. No build step, bundler, or transpiler is permitted.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Maximum portability and simplicity. Anyone can run or audit the app without
+installing tools. Deployable to GitHub Pages, S3, or a USB stick without modification.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Simplicity First (YAGNI)
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Complexity MUST be justified. Features are added only when a concrete user need is identified.
+Abstractions MUST NOT be introduced until a pattern repeats at least three times. Inline styles
+are acceptable when scoping to a single element; a separate CSS file is REQUIRED once styles
+are shared across two or more elements.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: A small, focused codebase is easier to audit, extend, and hand off. Over-
+engineering a zero-dependency app defeats the purpose of the constraint.
+
+### IV. Accessible by Default
+
+All interactive elements MUST be keyboard-navigable and carry appropriate ARIA attributes
+where native semantics are insufficient. Color MUST NOT be the sole means of conveying
+information. Contrast ratios MUST meet WCAG 2.1 AA (4.5:1 for normal text, 3:1 for large
+text).
+
+**Rationale**: Accessibility is not an enhancement—it is a baseline quality requirement.
+Native HTML semantics make compliance low-cost in a vanilla stack.
+
+### V. Self-Contained and Auditable
+
+All logic MUST reside in tracked source files. No minification or obfuscation of the shipped
+source. Variable and function names MUST be descriptive. Comments are REQUIRED for any
+non-obvious algorithm or browser-compatibility workaround.
+
+**Rationale**: The app's simplicity claim is only credible if the source is readable by any
+developer in minutes. Obfuscated "vanilla" code is not simpler than a framework.
+
+## Technology Stack Constraints
+
+- **Languages**: HTML5, CSS3 (custom properties permitted), ES2020+ JavaScript (no transpiling)
+- **APIs**: Web APIs available in modern evergreen browsers (Chrome, Firefox, Safari, Edge)
+- **Storage**: `localStorage` / `sessionStorage` / `IndexedDB` as needed; no server storage
+- **Fonts**: System font stack only — no web font requests
+- **Icons**: Inline SVG or Unicode/emoji only — no icon font CDN calls
+- **Testing**: Manual browser testing + optional vanilla JS unit tests (no test framework CDN)
+- **Deployment**: Static file hosting (GitHub Pages, S3, local filesystem)
+
+## Development Workflow
+
+- All source files MUST be committed to the repository root or a `src/` directory.
+- Each logical change MUST be a focused, atomic commit with a descriptive message.
+- A feature is considered done when it works in the latest stable version of Chrome, Firefox,
+  and Safari without polyfills.
+- Before marking a task complete, verify the app opens correctly via `file://` locally.
+- Any browser-specific workaround MUST be documented in a code comment referencing the issue.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices for utficonify. Amendments MUST:
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+1. Be proposed with a rationale explaining why the constraint no longer serves the project.
+2. Increment the version following semantic versioning (MAJOR for principle removal/redefinition,
+   MINOR for additions, PATCH for clarifications).
+3. Update the `LAST_AMENDED_DATE` to the date of the change.
+4. Be reflected in dependent templates (plan-template.md, spec-template.md, tasks-template.md)
+   before the amendment is considered ratified.
+
+All code reviews MUST verify compliance with the Zero External Dependencies and Vanilla Static
+Delivery principles before merge.
+
+**Version**: 1.0.0 | **Ratified**: 2026-02-22 | **Last Amended**: 2026-02-22
