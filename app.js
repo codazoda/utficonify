@@ -10,6 +10,26 @@ const RenderConfig = { EXPORT_SIZES: [16,32,48,512], PREVIEW_SIZE:512, PADDING_F
 
 const el = id=>document.getElementById(id);
 
+// DevicePixelRatio helpers: normalize canvas backing store for crisp rendering at small sizes
+function normalizeCanvasForDPR(canvas, cssSize){
+  const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
+  // OffscreenCanvas has no style; DOM canvas should keep CSS size while backing store is scaled
+  if(typeof OffscreenCanvas !== 'undefined' && canvas instanceof OffscreenCanvas){
+    canvas.width = Math.max(1, Math.floor(cssSize * dpr));
+    canvas.height = Math.max(1, Math.floor(cssSize * dpr));
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  } else {
+    // DOM canvas
+    canvas.width = Math.max(1, Math.floor(cssSize * dpr));
+    canvas.height = Math.max(1, Math.floor(cssSize * dpr));
+    canvas.style.width = cssSize + 'px';
+    canvas.style.height = cssSize + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+
 // Grapheme segmentation
 const segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter) ? new Intl.Segmenter() : null;
 function firstGrapheme(str){
@@ -31,7 +51,8 @@ function measureTextHeight(ctx, text){
 }
 
 function findMaxFontSize(ctx, text, maxDim){
-  let lo=1, hi=RenderConfig.PREVIEW_SIZE, best=1;
+  // maxDim is expected in CSS pixels; limit high bound to that value for performance
+  let lo=1, hi=Math.max(1, Math.floor(maxDim)), best=1;
   while(lo<=hi){
     const mid = Math.floor((lo+hi)/2);
     ctx.font = `${mid}px ${RenderConfig.FONT_FAMILY}`;
@@ -48,13 +69,19 @@ function clearCanvas(canvas){
 
 function renderCharToCanvas(canvas, char, bgColor, fgColor){
   const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
-  // clear
-  ctx.clearRect(0,0,w,h);
+  // Determine devicePixelRatio and compute CSS pixel size for layout
+  const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1;
+  const cssW = Math.max(1, Math.floor(canvas.width / dpr));
+  const cssH = Math.max(1, Math.floor(canvas.height / dpr));
+  // Ensure the context maps CSS pixels to canvas backing store pixels
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  // clear using CSS pixel coords
+  ctx.clearRect(0,0,cssW,cssH);
   // paint background if solid
-  if(bgColor){ ctx.fillStyle = bgColor; ctx.fillRect(0,0,w,h); }
-  // prepare font size
-  const padding = RenderConfig.PADDING_FACTOR; const maxDim = Math.floor(w*padding);
+  if(bgColor){ ctx.fillStyle = bgColor; ctx.fillRect(0,0,cssW,cssH); }
+  // prepare font size (work in CSS pixels)
+  const padding = RenderConfig.PADDING_FACTOR;
+  const maxDim = Math.floor(cssW * padding);
   const fontSize = findMaxFontSize(ctx, char, maxDim);
   ctx.font = `${fontSize}px ${RenderConfig.FONT_FAMILY}`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -63,10 +90,10 @@ function renderCharToCanvas(canvas, char, bgColor, fgColor){
   const ascent = m.actualBoundingBoxAscent||fontSize*0.75;
   const descent = m.actualBoundingBoxDescent||fontSize*0.25;
   const totalH = ascent + descent;
-  const x = w/2;
-  const y = h/2 + (ascent - totalH/2);
+  const x = cssW/2;
+  const y = cssH/2 + (ascent - totalH/2);
   // fill text
-  ctx.fillStyle = fgColor || '#000'
+  ctx.fillStyle = fgColor || '#000';
   ctx.fillText(char, x, y);
 }
 
@@ -77,8 +104,10 @@ function exportPngs(char, bgColor, fgColor){
     let canvas;
     if(typeof OffscreenCanvas !== 'undefined'){
       canvas = new OffscreenCanvas(size,size);
+      normalizeCanvasForDPR(canvas, size);
     } else {
-      canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size;
+      canvas = document.createElement('canvas');
+      normalizeCanvasForDPR(canvas, size);
     }
     // render scaled: use same algorithm but adapt canvas size
     renderCharToCanvas(canvas, char, bgColor, fgColor);
@@ -260,8 +289,11 @@ function init(){
   el('dl-512').addEventListener('click', ()=>handlePerSizeDownload(512));
   el('dl-all').addEventListener('click', handleDownloadAll);
   el('copy-snippet').addEventListener('click', copySnippet);
+  // normalize preview canvas for device pixel ratio to reduce blurriness
+  const preview = el('preview');
+  normalizeCanvasForDPR(preview, RenderConfig.PREVIEW_SIZE);
   // initial render
-  renderCharToCanvas(el('preview'), ' ', AppState.bgColor, AppState.fgColor);
+  renderCharToCanvas(preview, ' ', AppState.bgColor, AppState.fgColor);
   updateSnippet(); updateControls();
 }
 
