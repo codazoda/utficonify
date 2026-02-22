@@ -98,7 +98,7 @@ function renderCharToCanvas(canvas, char, bgColor, fgColor){
 }
 
 // Export PNGs at sizes - returns Promise<Map<size, Blob>>
-function exportPngs(char, bgColor, fgColor, options={pixelPerfect:false, scale:3}){
+function exportPngs(char, bgColor, fgColor, options={pixelPerfect:false, scale:4}){
   const sizes = RenderConfig.EXPORT_SIZES;
   const promises = sizes.map(size => new Promise((resolve)=>{
     const pixelPerfect = !!options.pixelPerfect;
@@ -276,7 +276,7 @@ function updateSnippet(){
 async function handlePerSizeDownload(size){
   if(!AppState.char) return;
   const pixelPerfect = el('pixel-perfect') ? el('pixel-perfect').checked : false;
-  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor, {pixelPerfect, scale:3});
+  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor, {pixelPerfect, scale:4});
   const blob = map.get(size);
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a'); a.href=url; a.download = `favicon-${size}x${size}.png`; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -285,7 +285,7 @@ async function handlePerSizeDownload(size){
 async function handleDownloadAll(){
   if(!AppState.char) return;
   const pixelPerfect = el('pixel-perfect') ? el('pixel-perfect').checked : false;
-  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor, {pixelPerfect, scale:3});
+  const map = await exportPngs(AppState.char, AppState.bgColor, AppState.fgColor, {pixelPerfect, scale:4});
   const fileMap = new Map();
   for(const [size, blob] of map.entries()){
     const arr = new Uint8Array(await blob.arrayBuffer());
