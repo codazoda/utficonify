@@ -23,6 +23,10 @@
 
       <label for="pixel-perfect">Pixel-perfect export:</label>
       <input id="pixel-perfect" type="checkbox" aria-label="Enable pixel-perfect nearest-neighbor downscale for exports" />
+
+      <label for="pp-scale">Pixel-perfect scale:</label>
+      <input id="pp-scale" type="range" min="2" max="8" value="4" step="1" aria-label="Pixel-perfect downscale scale (2 to 8)" />
+      <span id="pp-scale-value">4</span>
     </div>
 
     <div class="canvas-wrapper is-transparent" id="canvas-wrapper">
